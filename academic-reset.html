@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f3ee">
+<title>Academic Reset</title>
+<style>
+:root{--bg:#f7f3ee;--paper:#fffdfa;--ink:#34312f;--muted:#89817b;--line:#e9e1d9;--accent:#927b9e;--soft:#f0eaf2;--green:#718b78}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:1100px;margin:auto;padding:22px 16px 50px}.hero{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:25px;margin-bottom:18px}
+.eyebrow{font-size:11px;letter-spacing:.15em;color:var(--muted);font-weight:700}.hero h1{font:600 clamp(30px,6vw,44px)/1.1 Georgia,serif;margin:12px 0 5px}.hero p,.muted{color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:22px}.stat{background:#f7f3ef;border-radius:13px;padding:12px}.stat b{display:block;font-size:24px}.stat span{font-size:12px;color:var(--muted)}
+.progress{height:7px;background:var(--line);border-radius:10px;margin-top:13px;overflow:hidden}.bar{height:100%;width:0;background:var(--green);transition:width .2s}
+.tabs{display:flex;gap:8px;overflow:auto;padding:3px 1px 12px}.tab{white-space:nowrap}.tab.active{background:var(--soft);border-color:#cdbdd4;color:#57465f}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:17px;margin-bottom:15px}.section-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.section-head h2{font:600 23px Georgia,serif;margin:3px 0}.actions{display:flex;gap:7px;flex-wrap:wrap;margin:15px 0}
+button,.button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:9px 12px;border-radius:10px;cursor:pointer}
+button.primary{background:var(--accent);color:white;border-color:var(--accent)}button.danger{color:#9a5555}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px}table{border-collapse:collapse;width:100%;min-width:650px;font-size:13px}th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}th{background:#f5f0eb;color:#716963;font-weight:650}td:last-child,th:last-child{border-right:0}tr:last-child td{border-bottom:0}
+td input{width:100%;min-width:95px;border:0;background:transparent;padding:6px;color:var(--ink);font:inherit;outline:0}td input:focus{background:#f8f4fa;border-radius:6px;box-shadow:inset 0 0 0 1px #cdbdd4}
+td select{border:1px solid var(--line);border-radius:7px;padding:6px;background:white;color:var(--ink);max-width:145px}
+.notes textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:10px;padding:11px;font:inherit;background:#fffdfa;color:var(--ink)}
+.small{font-size:12px;color:var(--muted)}.bottom{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+@media(max-width:560px){main{padding:13px 11px 35px}.hero{padding:19px}.card{padding:13px}.stats{gap:7px}.stat{padding:10px}.stat b{font-size:21px}}
+</style></head>
+<body><main>
+<header class="hero">
+ <div class="eyebrow">YOUR PERSONAL ACADEMIC PLANNER · 2026</div>
+ <h1>Academic Reset<span style="color:var(--accent)">.</span></h1>
+ <p>A little progress every day adds up. One task at a time. ♡</p>
+ <div class="stats"><div class="stat"><b id="total">0</b><span>Total tasks</span></div><div class="stat"><b id="done">0</b><span>Completed</span></div><div class="stat"><b id="percent">0%</b><span>Progress</span></div></div>
+ <div class="progress"><div class="bar" id="bar"></div></div>
+</header>
+<nav class="tabs" id="tabs"></nav>
+<section class="card">
+ <div class="section-head"><div><div class="eyebrow" id="index">SECTION 01</div><h2 id="title">Master Task Tracker</h2><div class="small" id="desc"></div></div><div>✎</div></div>
+ <div class="actions"><button class="primary" id="addrow">＋ Add row</button><button id="addcol">＋ Add column</button><button id="rename">Rename table</button></div>
+ <div class="table-wrap"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
+ <div class="bottom" style="margin-top:12px"><span class="small" id="count">0 entries</span><button class="danger" id="deletetable">Delete this table</button></div>
+</section>
+<section class="card notes"><div class="section-head"><div><h2 style="font-size:20px">Quick notes ✧</h2><div class="small">Reminders, teacher instructions, or little thoughts.</div></div></div><textarea id="notes" placeholder="Write your notes here..."></textarea><div class="small" id="saveStatus" style="margin-top:7px">Autosaved on this browser</div></section>
+<section class="card"><div class="section-head"><div><h2 style="font-size:20px">Your workspace</h2><div class="small">Make a new table or keep a backup of your progress.</div></div></div>
+<div class="actions"><button class="primary" id="newtable">＋ Create new table</button><button id="export">Export backup</button><button id="importbtn">Import backup</button><input type="file" id="importfile" accept=".json,application/json" hidden></div>
+<div class="bottom"><span class="small">Your entries stay in this browser unless you export a backup.</span><button class="danger" id="reset">Reset all data</button></div></section>
+<footer class="small" style="text-align:center;padding:12px">made for a fresh academic start ♡</footer>
+</main>
+<script>
+const starter=[
+{title:'Master Task Tracker',desc:'Catat semua tugas yang perlu diselesaikan.',cols:['Mata pelajaran','Tugas yang belum selesai','Deadline','Status','Catatan'],rows:[['','','','Belum dikerjakan','']]},
+{title:'Teacher Consultation',desc:'Dokumentasikan hasil konsultasi dengan guru.',cols:['Mata pelajaran','Nama guru','Tanggal konsultasi','Arahan guru','Deadline'],rows:[['','','','','']]},
+{title:'Grade Improvement',desc:'Pantau komponen nilai yang perlu diperbaiki.',cols:['Mata pelajaran','Nilai yang perlu diperbaiki','Bentuk perbaikan','Status','Deadline'],rows:[['','','Belum dimulai','Belum dimulai','']]},
+{title:'Exam Preparation',desc:'Rencanakan materi belajar menjelang ujian.',cols:['Mata pelajaran','Materi ujian','Belum dikuasai','Prioritas','Catatan'],rows:[['','','','Sedang','']]}
+];
+let data,active=0;
+try{data=JSON.parse(localStorage.getItem('academicResetData'))}catch(e){}
+if(!Array.isArray(data)||!data.length)data=structuredClone(starter);
+const $=id=>document.getElementById(id);
+function persist(){try{localStorage.setItem('academicResetData',JSON.stringify(data));localStorage.setItem('academicResetNotes',$('notes').value);$('saveStatus').textContent='✓ Changes saved on this browser'}catch(e){$('saveStatus').textContent='Storage unavailable — please export a backup.'}}
+$('notes').value=localStorage.getItem('academicResetNotes')||'';$('notes').addEventListener('input',persist);
+function updateStats(){let total=0,done=0;data.forEach(t=>{let i=t.cols.findIndex(c=>/status/i.test(c));if(i>=0)t.rows.forEach(r=>{total++;if(/selesai|completed|done/i.test(r[i]||''))done++})});$('total').textContent=total;$('done').textContent=done;$('percent').textContent=(total?Math.round(done/total*100):0)+'%';$('bar').style.width=(total?done/total*100:0)+'%'}
+function renderTabs(){$('tabs').innerHTML='';data.forEach((t,i)=>{let b=document.createElement('button');b.className='tab'+(i===active?' active':'');b.textContent=String(i+1).padStart(2,'0')+' · '+t.title;b.onclick=()=>{active=i;render()};$('tabs').append(b)})}
+function render(){let t=data[active];renderTabs();$('index').textContent='SECTION '+String(active+1).padStart(2,'0');$('title').textContent=t.title;$('desc').textContent=t.desc||'Your custom table.';
+$('thead').innerHTML='<tr>'+t.cols.map(c=>'<th>'+escapeHTML(c)+'</th>').join('')+'<th>Action</th></tr>';$('tbody').innerHTML='';
+t.rows.forEach((r,ri)=>{let tr=document.createElement('tr');t.cols.forEach((c,ci)=>{let td=document.createElement('td');let el;
+if(/status/i.test(c)){el=document.createElement('select');['Belum dikerjakan','Sedang dikerjakan','Siap dikumpulkan','Selesai','Belum dimulai','Dalam proses','Sudah selesai'].forEach(v=>{let o=document.createElement('option');o.value=v;o.textContent=v;el.append(o)});el.value=r[ci]||'Belum dimulai';el.addEventListener('change',()=>{r[ci]=el.value;persist();updateStats()})}
+else if(/prioritas/i.test(c)){el=document.createElement('select');['Tinggi','Sedang','Rendah'].forEach(v=>{let o=document.createElement('option');o.value=v;o.textContent=v;el.append(o)});el.value=r[ci]||'Sedang';el.addEventListener('change',()=>{r[ci]=el.value;persist()})}
+else{el=document.createElement('input');el.value=r[ci]||'';el.placeholder='Type here...';el.addEventListener('input',()=>{r[ci]=el.value;persist()})}td.append(el);tr.append(td)});
+let td=document.createElement('td'),b=document.createElement('button');b.textContent='×';b.title='Delete row';b.onclick=()=>{t.rows.splice(ri,1);persist();render()};td.append(b);tr.append(td);$('tbody').append(tr)});
+$('count').textContent=t.rows.length+' entries · '+t.cols.length+' columns';updateStats()}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('addrow').onclick=()=>{data[active].rows.push(data[active].cols.map(()=>''));persist();render()};
+$('addcol').onclick=()=>{let n=prompt('Nama kolom baru:');if(!n||!n.trim())return;let t=data[active];t.cols.push(n.trim());t.rows.forEach(r=>r.push(''));persist();render()};
+$('rename').onclick=()=>{let n=prompt('Nama tabel:',data[active].title);if(n&&n.trim()){data[active].title=n.trim();persist();render()}};
+$('newtable').onclick=()=>{let n=prompt('Nama tabel baru:');if(!n||!n.trim())return;data.push({title:n.trim(),desc:'Your custom table.',cols:['Item','Details','Deadline','Status','Notes'],rows:[['','','','Belum dimulai','']]});active=data.length-1;persist();render()};
+$('deletetable').onclick=()=>{if(data.length<2){alert('Minimal harus ada satu tabel.');return}if(confirm('Hapus seluruh tabel ini?')){data.splice(active,1);active=0;persist();render()}};
+$('reset').onclick=()=>{if(confirm('Reset semua tabel dan catatan? Data yang sekarang akan hilang.')){data=structuredClone(starter);active=0;$('notes').value='';persist();render()}};
+$('export').onclick=()=>{let blob=new Blob([JSON.stringify({data,notes:$('notes').value},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='academic-reset-backup.json';a.click();URL.revokeObjectURL(a.href)};
+$('importbtn').onclick=()=>$('importfile').click();
+$('importfile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());let d=Array.isArray(x)?x:x.data;if(!Array.isArray(d)||!d.length)throw Error();data=d;$('notes').value=x.notes||'';active=0;persist();render();alert('Backup berhasil dimuat!')}catch(err){alert('File backup tidak valid.')}e.target.value=''};
+render();
+</script></body></html>
